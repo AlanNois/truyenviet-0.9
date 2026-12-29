@@ -5,21 +5,16 @@
 import { ContentRating, type TestLogger } from "@paperback/types";
 import { expect } from "chai";
 
-import { SearchForm } from "../DocTruyen3Q/forms.js";
 import { DocTruyen3Q } from "../DocTruyen3Q/main.js";
 import { DOMAIN } from "../DocTruyen3Q/models.js";
-import {
-  parseChapterPages,
-  parseChapters,
-  parseMangaDetails,
-  parseSearchFilters,
-  parseTitleList,
-} from "../DocTruyen3Q/parsers.js";
 import sourceInfo from "../DocTruyen3Q/pbconfig.js";
+import { SearchForm } from "../generic/forms.js";
+import { GenericParser } from "../generic/parsers.js";
 import { TestSuite, registerDefaultTests } from "./suite.js";
 
 export async function runTests(logger: TestLogger) {
   const suite = new TestSuite("DocTruyen3Q tests", logger);
+  const parser = new GenericParser(DOMAIN);
   registerDefaultTests(suite, DocTruyen3Q, sourceInfo, {
     searchResultsProviding: { getSearchResults: [{ title: "One Piece" }, undefined, undefined] },
   });
@@ -37,13 +32,13 @@ export async function runTests(logger: TestLogger) {
     </div></div></div>`;
     const next = '<ul class="pagination"><li><a rel="next" href="?page=2">›</a></li></ul>';
     const last = '<ul class="pagination"><li><a rel="prev" href="?page=1">‹</a></li></ul>';
-    const regular = parseTitleList(home + next);
+    const regular = parser.parseTitleList(home + next);
     expect(regular.items).to.have.length(1);
     expect(regular.items[0]).to.include({ mangaId: "truyen-moi/42", subtitle: "Chap 2" });
     expect(regular.hasNextPage).to.equal(true);
-    expect(parseTitleList(home + last).hasNextPage).to.equal(false);
+    expect(parser.parseTitleList(home + last).hasNextPage).to.equal(false);
 
-    const featured = parseTitleList(home + next, true);
+    const featured = parser.parseTitleList(home + next, true);
     expect(featured.items).to.have.length(1);
     expect(featured.items[0]).to.include({
       mangaId: "de-cu/12",
@@ -55,13 +50,15 @@ export async function runTests(logger: TestLogger) {
 
   suite.test("Distinguish empty search results from broken markup", async () => {
     const empty = '<div class="main-left search-cm-detail"><div class="row"></div></div>';
-    expect(parseTitleList(empty)).to.deep.equal({ items: [], hasNextPage: false });
-    expect(() => parseTitleList("")).to.throw();
-    expect(() => parseTitleList('<div class="main-left search-cm-detail"></div>')).to.throw();
+    expect(parser.parseTitleList(empty)).to.deep.equal({ items: [], hasNextPage: false });
+    expect(() => parser.parseTitleList("")).to.throw();
+    expect(() =>
+      parser.parseTitleList('<div class="main-left search-cm-detail"></div>'),
+    ).to.throw();
   });
 
   suite.test("Restore genre, status and sort selections from search metadata", async () => {
-    const filters = parseSearchFilters(`<ul class="categories-detail">
+    const filters = parser.parseSearchFilters(`<ul class="categories-detail">
       <li><a href="/tim-truyen">Tất cả thể loại</a></li>
       <li><a href="/tim-truyen/action">Action</a></li></ul>
       <div id="status-comic"><a href="?status=2">Tất cả</a>
@@ -78,11 +75,13 @@ export async function runTests(logger: TestLogger) {
     const form = new SearchForm(selected, filters);
     expect(form.getSections()).to.have.length(1);
     expect(form.getSearchQueryMetadata()).to.deep.equal(selected);
-    expect(() => parseSearchFilters("")).to.throw();
+    expect(() => parser.parseSearchFilters("")).to.throw();
   });
 
-  suite.test("Read detail tags, explicit age labels and alternate titles", async () => {
-    const body = `<h1 class="title-manga">Truyện mới</h1>
+  suite.test(
+    "Read detail tags, age labels and alternate titles and normalize ratings",
+    async () => {
+      const body = `<h1 class="title-manga">Truyện mới</h1>
       <div class="image-info"><img class="image-comic" data-cfsrc="//cdn.example/cover.jpg"></div>
       <ul class="info-detail-comic">
         <li class="name-other"><p class="detail-info">Tên khác; Truyện mới</p></li>
@@ -90,24 +89,25 @@ export async function runTests(logger: TestLogger) {
         <li class="category"><p class="detail-info"><a href="/tim-truyen/18">18+</a></p></li>
       </ul><div class="summary-content"><p>Tóm tắt</p></div>
       <div class="star" data-rating="4.3"></div>`;
-    const info = parseMangaDetails(body);
-    expect(info).to.include({
-      primaryTitle: "Truyện mới",
-      thumbnailUrl: "https://cdn.example/cover.jpg",
-      synopsis: "Tóm tắt",
-      rating: 4.3,
-      contentRating: ContentRating.ADULT,
-    });
-    expect(info.secondaryTitles).to.deep.equal(["Tên khác"]);
-    expect(info.author).to.equal(undefined);
-    expect(info.tagGroups?.[0]?.tags).to.deep.equal([{ id: "18", title: "18+" }]);
-    expect(() => parseMangaDetails("")).to.throw();
-  });
+      const info = parser.parseMangaDetails(body);
+      expect(info).to.include({
+        primaryTitle: "Truyện mới",
+        thumbnailUrl: "https://cdn.example/cover.jpg",
+        synopsis: "Tóm tắt",
+        rating: 0.86,
+        contentRating: ContentRating.ADULT,
+      });
+      expect(info.secondaryTitles).to.deep.equal(["Tên khác"]);
+      expect(info.author).to.equal(undefined);
+      expect(info.tagGroups?.[0]?.tags).to.deep.equal([{ id: "18", title: "18+" }]);
+      expect(() => parser.parseMangaDetails("")).to.throw();
+    },
+  );
 
   suite.test(
     "Skip hidden chapters and preserve the chapter path, number, volume and date",
     async () => {
-      const chapters = parseChapters(`<div id="list-chapter-dt"><nav><ul>
+      const chapters = parser.parseChapters(`<div id="list-chapter-dt"><nav><ul>
       <li class="row" style="display: none"><div class="chapters">
         <a href="/truyen-tranh/hidden/chapter-888/666" data-chapter="888">Chap 888</a></div></li>
       <li class="row less"><div class="chapters">
@@ -133,14 +133,14 @@ export async function runTests(logger: TestLogger) {
         data-src="//cdn.example/2.webp"></div>
       <div class="page-chapter"><img src="//cdn.example/banner.jpg"></div>
     </div>`;
-    expect(parseChapterPages(reader)).to.deep.equal([
+    expect(parser.parseChapterPages(reader)).to.deep.equal([
       "https://cdn.example/1.webp?data=3q",
       "https://cdn.example/2.webp",
     ]);
     expect(() =>
-      parseChapterPages(reader.replace('data-src="//cdn.example/2.webp"', "")),
+      parser.parseChapterPages(reader.replace('data-src="//cdn.example/2.webp"', "")),
     ).to.throw();
-    expect(() => parseChapterPages("")).to.throw();
+    expect(() => parser.parseChapterPages("")).to.throw();
   });
 
   await suite.run();

@@ -2,22 +2,14 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { ContentFormatBadge, ContentSourceBadge } from "@inkdex/extension-badges";
-import { ContentRating, SourceIntents, type ExtensionInfo } from "@paperback/types";
+import { SourceIntents, type ExtensionInfo } from "@paperback/types";
+
+import { baseConfig } from "../generic/config";
+import { DOMAIN } from "./models";
 
 export default {
+  ...baseConfig,
   name: "DocTruyen3Q",
-  description: "Extension that pulls content from doctruyen3qhub.co.",
-  version: "2.0.0-alpha.1",
-  icon: "icon.png",
-  language: "vi",
-  contentRating: ContentRating.MATURE,
-  capabilities: [
-    SourceIntents.DISCOVER_SECTION_PROVIDING,
-    SourceIntents.SEARCH_RESULT_PROVIDING,
-    SourceIntents.CHAPTER_PROVIDING,
-    SourceIntents.CLOUDFLARE_BYPASS_PROVIDING,
-  ],
-  badges: [ContentFormatBadge.Manga, ContentSourceBadge.Aggregator],
-  developers: [{ name: "AlanNois", github: "https://github.com/AlanNois" }],
+  description: `Extension that pulls content from ${DOMAIN.replace("https://", "")}.`,
+  capabilities: [...baseConfig.capabilities, SourceIntents.CLOUDFLARE_BYPASS_PROVIDING],
 } satisfies ExtensionInfo;

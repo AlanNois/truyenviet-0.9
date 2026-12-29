@@ -46,6 +46,8 @@ If covers look blurred or show **Unknown**, **Mature** or **Adult**, check
 4. Under **Library Content Settings** and **Search Content Settings**, turn
    off **Blur** for the ratings you want to see.
 
+![Blurred Covers](assets/blurred-covers.png)
+
 ## Contributing
 
 Read the [contributing guidelines](.github/CONTRIBUTING.md) and

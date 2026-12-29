@@ -3,3 +3,9 @@ TruyenQQ owns its site icon. TruyenViet uses the icon from the TruyenViet
 grants no additional rights to the icon.
 
 https://github.com/AlanNois/TruyenViet-0.8/blob/c15a88baca5518d5c679701c95cb5e669b3e45ee/src/TruyenQQ/includes/icon.png
+
+MiMi owns its site icon. TruyenViet uses the icon from the TruyenViet
+0.8 MiMi extension to identify the website in Paperback. TruyenViet
+grants no additional rights to the icon.
+
+https://github.com/AlanNois/TruyenViet-0.8/blob/c15a88baca5518d5c679701c95cb5e669b3e45ee/src/MiMi/includes/icon.png

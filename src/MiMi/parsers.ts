@@ -15,6 +15,14 @@ import {
   type ParsedTitleList,
 } from "./models";
 
+function parseResponse<T>(body: string): T {
+  try {
+    return JSON.parse(body) as T;
+  } catch (cause) {
+    throw new Error("MiMi trả về dữ liệu không đúng định dạng JSON.", { cause });
+  }
+}
+
 function parseId(id: number): string {
   if (!Number.isSafeInteger(id) || id <= 0) throw new Error("Missing or invalid MiMi ID");
   return String(id);
@@ -38,13 +46,13 @@ function parseGenre(genre: ApiGenre): Tag {
 }
 
 export function parseGenres(body: string): Tag[] {
-  const genres = JSON.parse(body) as ApiGenre[];
+  const genres = parseResponse<ApiGenre[]>(body);
   if (!Array.isArray(genres) || !genres.length) throw new Error("No MiMi genres found");
   return genres.map(parseGenre);
 }
 
 export function parseTitleList(body: string): ParsedTitleList {
-  const data = JSON.parse(body) as ApiTitleList;
+  const data = parseResponse<ApiTitleList>(body);
   if (!Array.isArray(data?.items) || typeof data.has_next !== "boolean") {
     throw new Error("Invalid MiMi title list or pagination");
   }
@@ -63,7 +71,7 @@ export function parseTitleList(body: string): ParsedTitleList {
 }
 
 export function parseMangaDetails(body: string): MangaInfo {
-  const manga = JSON.parse(body) as ApiManga;
+  const manga = parseResponse<ApiManga>(body);
   const primaryTitle = manga?.title?.trim();
   if (!primaryTitle) throw new Error("Missing title in MiMi manga details");
   const secondaryTitles = (manga.alt_names ?? [])
@@ -103,7 +111,7 @@ export function parseMangaDetails(body: string): MangaInfo {
 }
 
 export function parseChapters(body: string): ParsedChapter[] {
-  const chapters = JSON.parse(body) as ApiChapter[];
+  const chapters = parseResponse<ApiChapter[]>(body);
   if (!Array.isArray(chapters)) throw new Error("Invalid MiMi chapter list");
   return chapters.map((chapter) => {
     const chapterId = parseId(chapter.id);
@@ -123,7 +131,7 @@ export function parseChapters(body: string): ParsedChapter[] {
 }
 
 export function parseChapterPages(body: string): string[] {
-  const chapter = JSON.parse(body) as ApiChapterDetails;
+  const chapter = parseResponse<ApiChapterDetails>(body);
   if (!Array.isArray(chapter?.pages) || !chapter.pages.length) {
     throw new Error("No pages in this MiMi chapter");
   }

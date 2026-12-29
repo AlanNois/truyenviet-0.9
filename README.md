@@ -16,8 +16,7 @@ All three extensions support Discover, title search and chapter reading.
 - [DocTruyen3Q](src/DocTruyen3Q) has five Discover sections and lets you
   combine a title with a genre, publication status and sort order.
 - [MiMi](src/MiMi) is an adult source with sections for popular and recently
-  updated titles. You can include or exclude genres when searching. If Paperback
-  shows a Cloudflare prompt, complete the check in the app and refresh the section.
+  updated titles. You can include or exclude genres when searching.
 - [TruyenQQ](src/TruyenQQ) has five Discover sections. Leave the title
   blank to filter by genre, country, status or chapter count.
 
@@ -33,6 +32,13 @@ is the Inkdex example.
 
 For **Paperback 0.8**, open the [TruyenViet 0.8 installation page](https://alannois.github.io/TruyenViet-0.8/0.8/)
 on your device and tap **Add to Paperback**.
+
+### Cloudflare verification in MiMi
+
+Complete the Cloudflare check when Paperback prompts you. MiMi saves the
+session and retries interrupted requests once. If the prompt disappears,
+open **Settings → Extensions → MiMi → Settings** and tap **Xác minh Cloudflare**.
+Finish the check, tap **Done**, then refresh Discover if the covers are still missing.
 
 ### Blurred covers after upgrading to Paperback 0.9 on iPhone
 

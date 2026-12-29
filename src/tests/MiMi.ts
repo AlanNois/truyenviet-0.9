@@ -2,12 +2,24 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { CloudflareError, ContentRating, type TestLogger } from "@paperback/types";
+import {
+  CloudflareError,
+  ContentRating,
+  type Cookie,
+  type Request,
+  type TestLogger,
+  type WebViewRowProps,
+} from "@paperback/types";
 import { expect } from "chai";
 
 import { MiMi } from "../MiMi/main.js";
-import { API, DOMAIN } from "../MiMi/models.js";
-import { interceptor, makeRequest } from "../MiMi/network.js";
+import { API, DOMAIN, VERIFICATION_WINDOW_MS } from "../MiMi/models.js";
+import {
+  cancelVerification,
+  interceptor,
+  makeRequest,
+  verificationStatus,
+} from "../MiMi/network.js";
 import {
   parseChapterPages,
   parseChapters,
@@ -141,6 +153,7 @@ export async function runTests(logger: TestLogger) {
       hasNextPage: false,
     });
     expect(() => parseTitleList("{}")).to.throw("title list");
+    expect(() => parseTitleList("<html></html>")).to.throw("JSON");
     expect(() => parseTitleList('{"items":[{"title":"A"}],"has_next":false}')).to.throw("ID");
     expect(() => parseMangaDetails("{}")).to.throw("title");
     expect(() => parseChapters('[{"id":7}]')).to.throw("number");
@@ -148,40 +161,183 @@ export async function runTests(logger: TestLogger) {
     expect(() => parseChapterPages('{"pages":[]}')).to.throw("No pages");
   });
 
-  suite.test("Prompt for Cloudflare, keep the user agent and scope cookies to MiMi", async () => {
+  const clearance: Cookie = {
+    name: "cf_clearance",
+    value: "fixture",
+    domain: ".mimihentai.moe",
+    path: "/",
+  };
+  const request = { url: `${API}/manga`, method: "GET" };
+
+  suite.test("Share one prompt across Discover and reuse each verified retry once", async () => {
     const original = Application.scheduleRequest;
     const cookies = interceptor.cookies;
-    const request = { url: `${API}/manga`, method: "GET" };
-    const headers: Record<string, string> = { "Cf-Mitigated": "challenge" };
-    const scheduleRequest: typeof original = async ({ url }) => [
-      { url, status: 403, headers, cookies: [] },
-      new ArrayBuffer(0),
-    ];
+    const requests: Request[] = [];
+    const scheduleRequest: typeof original = async (input) => {
+      const sent = await interceptor.interceptRequest(input);
+      requests.push(sent);
+      const response = { url: input.url, cookies: [] };
+      if (sent.cookies?.cf_clearance !== "fixture") {
+        return [
+          { ...response, status: 403, headers: { "Cf-Mitigated": "challenge" } },
+          new ArrayBuffer(0),
+        ];
+      }
+      return [
+        { ...response, status: 200, headers: {} },
+        new TextEncoder().encode(JSON.stringify(list)).buffer,
+      ];
+    };
     Object.assign(Application, { scheduleRequest });
     try {
-      const error = await makeRequest(request).catch((err: unknown) => err);
-      expect(error).to.be.instanceOf(CloudflareError);
-      if (!(error instanceof CloudflareError)) throw error;
-      expect(error.resolutionRequest.url).to.equal(`${DOMAIN}/`);
-      await MiMi.cloudflareBypassCompleted(error.resolutionRequest, [
-        { name: "cf_clearance", value: "fixture", domain: "mimihentai.moe", path: "/" },
-      ]);
-      const retry = await interceptor.interceptRequest(request);
-      expect(retry.headers?.["user-agent"]).to.equal(
-        error.resolutionRequest.headers?.["user-agent"],
+      const sections = await MiMi.getDiscoverSections();
+      const errors = await Promise.all(
+        sections.map((section) =>
+          MiMi.getDiscoverSectionItems(section).catch((error: unknown) => error),
+        ),
       );
-      expect(retry.headers?.referer).to.equal(`${DOMAIN}/`);
-      expect(retry.cookies?.cf_clearance).to.equal("fixture");
-      expect(interceptor.cookiesForUrl("https://cdn.example/a.jpg")).to.deep.equal([]);
-      delete headers["Cf-Mitigated"];
-      const denied = await makeRequest(request).catch((err: unknown) => err);
-      expect(denied).not.to.be.instanceOf(CloudflareError);
-      expect(String(denied)).to.contain("403");
+      const challenges = errors.filter((error) => error instanceof CloudflareError);
+      expect(challenges).to.have.length(1);
+      expect(errors.every((error) => error instanceof Error)).to.equal(true);
+      const error = challenges[0]!;
+      expect(error.resolutionRequest.url).to.equal(`${DOMAIN}/`);
+      const duplicate = await MiMi.getDiscoverSectionItems(sections[0]!).catch(
+        (err: unknown) => err,
+      );
+      expect(duplicate).to.be.instanceOf(Error);
+      expect(duplicate).not.to.be.instanceOf(CloudflareError);
+      expect(requests).to.have.length(2);
+      await MiMi.cloudflareBypassCompleted(error.resolutionRequest, [clearance]);
+      expect(requests).to.have.length(4);
+      for (const retry of requests.slice(2)) {
+        expect(retry.headers?.["user-agent"]).to.equal(
+          error.resolutionRequest.headers?.["user-agent"],
+        );
+        expect(retry.headers?.referer).to.equal(`${DOMAIN}/`);
+        expect(retry.cookies?.cf_clearance).to.equal("fixture");
+      }
+      for (const section of sections) {
+        const result = await MiMi.getDiscoverSectionItems(section);
+        expect(result.items[0]).to.include({ mangaId: "42" });
+      }
+      expect(requests).to.have.length(4);
+      await MiMi.getDiscoverSectionItems(sections[0]!);
+      expect(requests).to.have.length(5);
     } finally {
       Object.assign(Application, { scheduleRequest: original });
+      cancelVerification();
       interceptor.cookies = [...cookies];
     }
   });
+
+  suite.test(
+    "Retry a late challenge from the previous session without reopening the banner",
+    async () => {
+      const original = Application.scheduleRequest;
+      const cookies = interceptor.cookies;
+      let calls = 0;
+      const scheduleRequest: typeof original = async ({ url }) => {
+        calls++;
+        if (calls === 1) {
+          await MiMi.cloudflareBypassCompleted({ url: `${DOMAIN}/`, method: "GET" }, [clearance]);
+          return [
+            { url, status: 403, headers: { "cf-mitigated": "challenge" }, cookies: [] },
+            new ArrayBuffer(0),
+          ];
+        }
+        return [
+          { url, status: 200, headers: {}, cookies: [] },
+          new TextEncoder().encode(JSON.stringify(list)).buffer,
+        ];
+      };
+      Object.assign(Application, { scheduleRequest });
+      try {
+        const result = await MiMi.getSearchResults({ title: "Truyện" });
+        expect(result.items[0]?.mangaId).to.equal("42");
+        expect(calls).to.equal(2);
+      } finally {
+        Object.assign(Application, { scheduleRequest: original });
+        cancelVerification();
+        interceptor.cookies = [...cookies];
+      }
+    },
+  );
+
+  suite.test("Manual verification checks cookie scope, cancellation and expiry", async () => {
+    const form = await MiMi.getSettingsForm();
+    const section = form.getSections()[0]!;
+    const row = section.items.find((item) => item.id === "verify") as unknown as WebViewRowProps;
+    expect(row.request.url).to.equal(`${DOMAIN}/`);
+    expect(row.request.headers?.["user-agent"]).to.equal(await Application.getDefaultUserAgent());
+    const complete = Application.SelectorRegistry.selector(row.onComplete);
+    const cancel = Application.SelectorRegistry.selector(row.onCancel);
+    const cookies = interceptor.cookies;
+    const now = Date.now;
+    try {
+      const foreign = { ...clearance, domain: "cdn.example" };
+      for (const cookie of [
+        foreign,
+        { ...clearance, expires: new Date(0) },
+        { ...clearance, path: "/other" },
+      ]) {
+        const failure = await complete([cookie]).catch((error: unknown) => error);
+        expect(failure).to.be.instanceOf(Error);
+      }
+      const expires = new Date(now() + 60_000);
+      await complete([{ ...clearance, expires }, foreign]);
+      expect(interceptor.cookiesForUrl("https://cdn.example/a.jpg")).to.deep.equal([]);
+      expect(verificationStatus()).to.contain("Đã lưu");
+      expect(JSON.stringify(form.getSections())).not.to.contain(clearance.value);
+      await cancel();
+      expect(interceptor.cookiesForUrl(request.url)).to.have.length(1);
+      Date.now = () => expires.getTime() + 1;
+      expect(verificationStatus()).to.equal("Đã hết hạn");
+      expect(interceptor.cookiesForUrl(request.url)).to.have.length(0);
+    } finally {
+      Date.now = now;
+      interceptor.cookies = [...cookies];
+    }
+  });
+
+  suite.test(
+    "Allow a new prompt after dismissal, stop on a failed retry and report ordinary HTTP errors",
+    async () => {
+      const original = Application.scheduleRequest;
+      const cookies = interceptor.cookies;
+      const now = Date.now;
+      const headers: Record<string, string> = { "cf-mitigated": "challenge" };
+      let calls = 0;
+      const scheduleRequest: typeof original = async ({ url }) => {
+        calls++;
+        return [{ url, status: 403, headers, cookies: [] }, new ArrayBuffer(0)];
+      };
+      Object.assign(Application, { scheduleRequest });
+      try {
+        const first = await makeRequest(request).catch((error: unknown) => error);
+        expect(first).to.be.instanceOf(CloudflareError);
+        Date.now = () => now() + VERIFICATION_WINDOW_MS + 1;
+        const next = await makeRequest(request).catch((error: unknown) => error);
+        expect(next).to.be.instanceOf(CloudflareError);
+        if (!(next instanceof CloudflareError)) throw next;
+        const failed = await MiMi.cloudflareBypassCompleted(next.resolutionRequest, [
+          clearance,
+        ]).catch((error: unknown) => error);
+        expect(failed).to.be.instanceOf(Error);
+        expect(failed).not.to.be.instanceOf(CloudflareError);
+        expect(calls).to.equal(3);
+        expect(verificationStatus()).to.contain("Cần xác minh");
+        delete headers["cf-mitigated"];
+        const denied = await makeRequest(request).catch((error: unknown) => error);
+        expect(denied).not.to.be.instanceOf(CloudflareError);
+        expect(String(denied)).to.contain("403");
+      } finally {
+        Date.now = now;
+        Object.assign(Application, { scheduleRequest: original });
+        cancelVerification();
+        interceptor.cookies = [...cookies];
+      }
+    },
+  );
 
   registerDefaultTests(suite, MiMi, sourceInfo);
   await suite.run();

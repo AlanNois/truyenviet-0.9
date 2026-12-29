@@ -43,6 +43,11 @@ SPDX-FileCopyrightText = "The Inkdex maintainers"
 SPDX-License-Identifier = "LicenseRef-Inkdex-Documents"
 
 [[annotations]]
+path = "assets/blurred-covers.png"
+SPDX-FileCopyrightText = "The respective rights holders of the screenshot and the iOS and Paperback interfaces"
+SPDX-License-Identifier = "LicenseRef-Blurred-Covers"
+
+[[annotations]]
 path = "src/ContentTemplate/static/icon.png"
 SPDX-FileCopyrightText = "2026 The Inkdex maintainers"
 SPDX-License-Identifier = "CC-BY-SA-4.0"

@@ -4,55 +4,27 @@ SPDX-FileCopyrightText: 2026 The Inkdex maintainers
 SPDX-License-Identifier: CC-BY-SA-4.0
 -->
 
-# Template Extensions
+# TruyenViet for Paperback 0.9
 
-Paperback extensions designed as templates to help developers get started quickly.
+This repository tracks the migration of TruyenViet’s Vietnamese manga
+extensions from Paperback 0.8 to 0.9.
 
-This includes the following:
+## Available extensions
 
-- Package config
-- TypeScript config
-- oxlint config
-- oxfmt config
-- Renovate config
-- Development setup
-- Husky pre-push hook
-- GitHub CI/CD Actions
-- REUSE licensing setup
-- VSCode config files (settings + extensions)
-- A basic example content extension, which loads its content from the [template website][template-website]
-- A basic example tracker extension
+**No TruyenViet extensions are available for 0.9 yet.** This branch contains
+only [ContentTemplate](src/ContentTemplate), the example extension from
+[Inkdex](https://github.com/inkdex/template-extensions).
 
-All extension repositories in the Inkdex GitHub Organization use this one as their base template.
-
-## Available Extensions
-
-### Content Template
-
-Template that shows the functionality of content providing extensions.
-
-### Tracker Template
-
-Template that shows the functionality of tracking and collection management providing extensions.
-
-> [!NOTE]
-> This template still has to be made.
+The [0.8 collection](docs/migration.md#source-ids) includes CuuTruyen,
+DocTruyen3Q, GocTruyenTranh, MiMi, TopTruyen and TruyenQQ.
 
 ## Installation
 
-To add these extensions to Paperback, it’s recommended to install the registry via the [installation page][registry-installation-page] on the Inkdex website. Alternatively, you can install just this repository by visiting [this webpage][repository-installation-page].
+For **Paperback 0.8**, open the [TruyenViet 0.8 installation page](https://alannois.github.io/TruyenViet-0.8/0.8/)
+on your device and tap **Add to Paperback**.
 
-## Support Guidelines
+## Contributing
 
-Need help? Check out our [Support Guidelines][support-guidelines] in the [registry repository][registry-repository]. Issues and discussions are disabled in the extension repositories and should be posted in the registry repository instead.
-
-## Contributing Guidelines
-
-Want to contribute? Read the [Contributing Guidelines][contributing-guidelines] in the [registry repository][registry-repository] to get started.
-
-[registry-installation-page]: https://inkdex.github.io/installation
-[repository-installation-page]: https://inkdex.github.io/template-extensions/0.9/stable
-[support-guidelines]: https://github.com/inkdex/extensions/blob/master/.github/SUPPORT.md
-[registry-repository]: https://github.com/inkdex/extensions
-[contributing-guidelines]: https://github.com/inkdex/extensions/blob/master/.github/CONTRIBUTING.md
-[template-website]: https://github.com/inkdex/template-website
+Read the [contributing guidelines](.github/CONTRIBUTING.md) and
+[AI tool use policy](.github/AI_TOOL_POLICY.md). The [migration guide](docs/migration.md)
+explains how to run the example, preserve library IDs and test a port in Paperback.

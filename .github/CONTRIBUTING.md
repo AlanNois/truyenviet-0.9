@@ -1,4 +1,5 @@
 <!-- omit in toc -->
+
 # Contributing Guidelines
 
 Before contributing, please read through our [Code of Conduct][code-of-conduct] and
@@ -9,36 +10,37 @@ helping others. Following these guidelines makes the experience smoother for eve
 involved, and we look forward to your contributions!
 
 <!-- omit in toc -->
+
 ## Table of Contents
 
 <!-- toc -->
 
 - [Getting Started](#getting-started)
-  * [Finding Something to Work On](#finding-something-to-work-on)
-  * [Accepted Websites](#accepted-websites)
-  * [Repository Organization](#repository-organization)
+  - [Finding Something to Work On](#finding-something-to-work-on)
+  - [Accepted Websites](#accepted-websites)
+  - [Repository Organization](#repository-organization)
 - [Development Workflow](#development-workflow)
-  * [Making Changes](#making-changes)
-  * [Versioning](#versioning)
-  * [Testing](#testing)
-  * [Dependencies](#dependencies)
-  * [Branches and Commits](#branches-and-commits)
-  * [Pull Requests](#pull-requests)
-  * [Usage and Attribution](#usage-and-attribution)
+  - [Making Changes](#making-changes)
+  - [Versioning](#versioning)
+  - [Testing](#testing)
+  - [Dependencies](#dependencies)
+  - [Branches and Commits](#branches-and-commits)
+  - [Pull Requests](#pull-requests)
+  - [Usage and Attribution](#usage-and-attribution)
 - [Extension Requirements](#extension-requirements)
-  * [File Structure](#file-structure)
-  * [Code Style](#code-style)
-  * [Request Flow](#request-flow)
-  * [Paperback Methods](#paperback-methods)
-  * [`pbconfig.ts`](#pbconfigts)
-  * [`main.ts`](#maints)
-  * [`models.ts`](#modelsts)
-  * [`network.ts`](#networkts)
-  * [`parsers.ts`](#parsersts)
-  * [`forms.ts`](#formsts)
-  * [`utils.ts`](#utilsts)
-  * [Errors](#errors)
-  * [Cloudflare Bypass](#cloudflare-bypass)
+  - [File Structure](#file-structure)
+  - [Code Style](#code-style)
+  - [Request Flow](#request-flow)
+  - [Paperback Methods](#paperback-methods)
+  - [`pbconfig.ts`](#pbconfigts)
+  - [`main.ts`](#maints)
+  - [`models.ts`](#modelsts)
+  - [`network.ts`](#networkts)
+  - [`parsers.ts`](#parsersts)
+  - [`forms.ts`](#formsts)
+  - [`utils.ts`](#utilsts)
+  - [Errors](#errors)
+  - [Cloudflare Bypass](#cloudflare-bypass)
 - [Generic Extension Requirements](#generic-extension-requirements)
 - [Documentation Contributions](#documentation-contributions)
 - [Support Contributions](#support-contributions)
@@ -204,13 +206,13 @@ async getMangaDetails(mangaId: string): Promise<SourceManga> {
 
 ### Paperback Methods
 
-| Method | Returns |
-| --- | --- |
-| `getDiscoverSectionItems`, `getSearchResults` | One page of items. Set `metadata` to what is needed to load the next page, and leave it out on the last page. |
-| `getMangaDetails` | The title's details, with at least the primary title, cover, synopsis, and content rating. |
-| `getChapters` | All chapters of the title, each with the `sourceManga` that was passed in, a language code, and a chapter number. |
-| `getChapterDetails` | The pages of the chapter in reading order, or its HTML for novels. |
-| `processTitlesForUpdates` | Nothing. Only implement it if the website can tell which titles were updated without a request for each title. |
+| Method                                        | Returns                                                                                                           |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `getDiscoverSectionItems`, `getSearchResults` | One page of items. Set `metadata` to what is needed to load the next page, and leave it out on the last page.     |
+| `getMangaDetails`                             | The title's details, with at least the primary title, cover, synopsis, and content rating.                        |
+| `getChapters`                                 | All chapters of the title, each with the `sourceManga` that was passed in, a language code, and a chapter number. |
+| `getChapterDetails`                           | The pages of the chapter in reading order, or its HTML for novels.                                                |
+| `processTitlesForUpdates`                     | Nothing. Only implement it if the website can tell which titles were updated without a request for each title.    |
 
 - **`mangaId`** must never change once an extension is released. Titles in users' libraries
   would stay linked to the old ID and stop receiving updates. Use the website's own ID or slug,

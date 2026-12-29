@@ -184,6 +184,7 @@ export function parseChapters(body: string): ParsedChapter[] {
       return {
         chapterId,
         title,
+        volume: 0,
         chapNum: Number(chapterNumber.replace(",", ".")),
         langCode: "vi",
         publishDate,

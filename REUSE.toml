@@ -48,6 +48,11 @@ SPDX-FileCopyrightText = "2026 The Inkdex maintainers"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 [[annotations]]
+path = "src/DocTruyen3Q/static/icon.png"
+SPDX-FileCopyrightText = "DocTruyen3Q"
+SPDX-License-Identifier = "LicenseRef-Website-Icons"
+
+[[annotations]]
 path = "src/TruyenQQ/static/icon.png"
 SPDX-FileCopyrightText = "TruyenQQ"
 SPDX-License-Identifier = "LicenseRef-Website-Icons"

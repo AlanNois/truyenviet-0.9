@@ -1,31 +1,25 @@
-# Summary
+## Summary
 
-<!-- What changed and why. 1-3 sentences. -->
+<!-- Describe what changed, why, and how it affects Paperback users. -->
+
+## Testing
+
+<!-- Describe what you checked and the results. Mention any tests blocked by
+Cloudflare or site downtime and what you verified in Paperback instead. -->
 
 ## Checklist
 
-### Making changes
-
-- [ ] Follows Inkdex's [Contributing Guidelines](https://github.com/inkdex/extensions/blob/master/.github/CONTRIBUTING.md).
-
-#### For updates to existing extensions
-
-- [ ] Bumped the `version` value in `pbconfig.ts` for each modified extension.
-
-#### For new extensions
-
-- [ ] Generated tests with `npx paperback-cli test --generate EXTENSION_NAME`.
-
-### Testing changes
-
+- [ ] I followed the [TruyenViet contributing guidelines](https://github.com/AlanNois/truyenviet-0.9/blob/0.9/stable/.github/CONTRIBUTING.md) and [AI tool use policy](https://github.com/AlanNois/truyenviet-0.9/blob/0.9/stable/.github/AI_TOOL_POLICY.md).
+- [ ] My commits follow Conventional Commits, with the extension name as the scope when applicable.
 - [ ] `npm run conformance` passes.
-- [ ] `npm test -- EXTENSION_NAME` passes.
-- [ ] Bundled the extension and verified it works in the Paperback app.
 
-### Committing changes
+### Extension changes
 
-- [ ] Commit messages follow the existing convention (`type(Scope): summary`, e.g. `fix(EXTENSION_NAME): ...`).
+<!-- Remove items that don't apply. For documentation-only changes, remove
+this section. Replace EXTENSION_NAME with the folder name under src/. -->
 
-### AI assistance
-
-- [ ] Follows Inkdex's [AI Tool Use Policy](https://github.com/inkdex/.github/blob/master/AI_TOOL_POLICY.md).
+- [ ] For a new extension, I generated tests with `npx paperback-cli test --generate EXTENSION_NAME`.
+- [ ] For an update, I bumped `version` in each changed extension’s `pbconfig.ts` once for this PR.
+- [ ] For a 0.8 port, I checked that the extension, manga and chapter IDs match the 0.8 release.
+- [ ] I ran `npm test -- EXTENSION_NAME` for each changed extension, or `npm test` for shared changes.
+- [ ] I ran `npm run serve` and verified the affected features in Paperback 0.9.

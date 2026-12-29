@@ -1,0 +1,10 @@
+The Inkdex maintainers retain their rights in the original Inkdex text
+of the Contributing Guidelines and AI Tool Use Policy. The upstream
+documents below specify no separate license for that text. TruyenViet
+grants no additional rights to it.
+
+The licenses and attribution notices for material incorporated from
+other authors remain in effect, as detailed in the AI Tool Use Policy.
+
+https://github.com/inkdex/extensions/blob/26f0e6953d12caedbdfa3b85269f437ab0ca4a28/.github/CONTRIBUTING.md
+https://github.com/inkdex/.github/blob/807ae735c6e1979ee19498edd99f843cba7d91e9/AI_TOOL_POLICY.md

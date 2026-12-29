@@ -1,12 +1,12 @@
 {
-  "buildTime": "2026-12-29T05:26:59.366Z",
+  "buildTime": "2026-12-29T06:25:06.084Z",
   "builtWith": {
     "toolchain": "1.0.0-alpha.95",
     "types": "1.0.0-alpha.95"
   },
   "repository": {
-    "name": "Template Extensions (0.9)",
-    "description": "Paperback extensions designed as templates to help developers get started quickly. Maintained by Inkdex."
+    "name": "TruyenViet Extensions (0.9)",
+    "description": "TruyenViet’s Vietnamese manga extensions of Paperback. Maintained by AlanNois."
   },
   "sources": [
     {
@@ -57,6 +57,39 @@
         }
       ],
       "id": "ContentTemplate"
+    },
+    {
+      "name": "TruyenQQ",
+      "description": "Extension that pulls content from truyenqqko.com.",
+      "version": "2.0.0-alpha.1",
+      "icon": "icon.png",
+      "language": "vi",
+      "contentRating": "MATURE",
+      "capabilities": [
+        4,
+        64,
+        1,
+        16
+      ],
+      "badges": [
+        {
+          "label": "Manga",
+          "textColor": "#FFFFFF",
+          "backgroundColor": "#4c1d95"
+        },
+        {
+          "label": "Aggregator",
+          "textColor": "#FFFFFF",
+          "backgroundColor": "#1d4ed8"
+        }
+      ],
+      "developers": [
+        {
+          "name": "AlanNois",
+          "github": "https://github.com/AlanNois"
+        }
+      ],
+      "id": "TruyenQQ"
     }
   ]
 }

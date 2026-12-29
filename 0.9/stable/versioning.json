@@ -1,5 +1,5 @@
 {
-  "buildTime": "2026-12-29T11:50:31.122Z",
+  "buildTime": "2026-12-29T11:56:36.124Z",
   "builtWith": {
     "toolchain": "1.0.0-alpha.95",
     "types": "1.0.0-alpha.95"
@@ -90,6 +90,39 @@
         }
       ],
       "id": "DocTruyen3Q"
+    },
+    {
+      "name": "MiMi",
+      "description": "Extension that pulls content from mimihentai.moe.",
+      "version": "2.0.0-alpha.1",
+      "icon": "icon.png",
+      "language": "vi",
+      "contentRating": "ADULT",
+      "capabilities": [
+        4,
+        64,
+        1,
+        16
+      ],
+      "badges": [
+        {
+          "label": "Manga",
+          "textColor": "#FFFFFF",
+          "backgroundColor": "#4c1d95"
+        },
+        {
+          "label": "Aggregator",
+          "textColor": "#FFFFFF",
+          "backgroundColor": "#1d4ed8"
+        }
+      ],
+      "developers": [
+        {
+          "name": "AlanNois",
+          "github": "https://github.com/AlanNois"
+        }
+      ],
+      "id": "MiMi"
     },
     {
       "name": "TruyenQQ",

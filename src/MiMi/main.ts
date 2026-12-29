@@ -12,6 +12,7 @@ import {
   type DiscoverSection,
   type DiscoverSectionItem,
   type ExtensionImpl,
+  type Form,
   type PagedResults,
   type Request,
   type SearchQuery,
@@ -19,9 +20,15 @@ import {
   type SourceManga,
 } from "@paperback/types";
 
-import { SearchForm } from "./forms";
+import { SearchForm, SettingsForm } from "./forms";
 import { API, DISCOVER_SORT, DOMAIN, type PageMetadata, type SearchMetadata } from "./models";
-import { interceptor, makeRequest, rateLimiter } from "./network";
+import {
+  completeVerification,
+  interceptor,
+  makeRequest,
+  rateLimiter,
+  verificationRequest,
+} from "./network";
 import {
   parseChapterPages,
   parseChapters,
@@ -38,7 +45,11 @@ export class MiMiExtension implements ExtensionImpl<typeof pbconfig> {
   }
 
   async cloudflareBypassCompleted(_request: Request, cookies: Cookie[]): Promise<void> {
-    for (const cookie of cookies) interceptor.setCookie(cookie);
+    await completeVerification(cookies);
+  }
+
+  async getSettingsForm(): Promise<Form> {
+    return new SettingsForm(await verificationRequest());
   }
 
   async getDiscoverSections(): Promise<DiscoverSection[]> {

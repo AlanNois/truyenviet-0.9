@@ -1,0 +1,7 @@
+TruyenViet uses assets/blurred-covers.png to illustrate the content
+settings in iOS and Paperback. The original contribution specifies no
+separate license for the image. The respective rights holders retain
+their rights in the screenshot and the interfaces shown. TruyenViet
+grants no additional rights to this image.
+
+https://github.com/AlanNois/truyenviet-0.9/blob/290b1c00fc86407d6bbe4e7b610136eba5b40599/assets/blurred-covers.png

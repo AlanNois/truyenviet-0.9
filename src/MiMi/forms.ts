@@ -4,13 +4,58 @@
 
 import {
   AdvancedSearchForm,
+  closureSelector,
+  Form,
+  LabelRow,
+  Section,
   TriStateSelectSection,
+  WebViewRow,
+  type Cookie,
   type FormSectionElement,
+  type Request,
   type Tag,
   type TriStateSelectSectionInfo,
 } from "@paperback/types";
 
 import type { SearchMetadata } from "./models";
+import { cancelVerification, completeVerification, verificationStatus } from "./network";
+
+export class SettingsForm extends Form {
+  constructor(private readonly request: Request) {
+    super();
+  }
+
+  override getSections(): FormSectionElement<unknown>[] {
+    return [
+      Section(
+        {
+          id: "cloudflare",
+          header: "Cloudflare",
+          footer:
+            "Hoàn tất xác minh trên trang MiMi rồi nhấn Xong. Nếu truyện chưa hiện, hãy tải lại.",
+        },
+        [
+          LabelRow("status", { title: "Trạng thái", value: verificationStatus() }),
+          WebViewRow("verify", {
+            title: "Xác minh Cloudflare",
+            request: this.request,
+            onComplete: closureSelector(this, "verified", async (cookies: Cookie[]) => {
+              try {
+                await completeVerification(cookies);
+              } finally {
+                this.reloadForm();
+              }
+            }),
+            onCancel: closureSelector(this, "cancel", async () => {
+              cancelVerification();
+              this.reloadForm();
+            }),
+          }),
+        ],
+      ),
+    ];
+  }
+}
 
 export class SearchForm extends AdvancedSearchForm {
   private readonly genres: Tag[];

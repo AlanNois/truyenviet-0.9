@@ -7,6 +7,15 @@ import type { Chapter, SearchResultItem } from "@paperback/types";
 export const DOMAIN = "https://mimihentai.moe";
 export const API = `${DOMAIN}/api`;
 
+// Paperback has no cancellation callback for the native challenge banner.
+export const VERIFICATION_WINDOW_MS = 60_000;
+export const RETRY_RESULT_TTL_MS = 15_000;
+
+export type VerificationBatch = {
+  startedAt: number;
+  urls: Set<string>;
+};
+
 export const DISCOVER_SORT: Record<string, string> = {
   popular: "views",
   latest: "updated_at",

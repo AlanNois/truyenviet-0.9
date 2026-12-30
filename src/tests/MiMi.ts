@@ -5,7 +5,9 @@
 import {
   CloudflareError,
   ContentRating,
+  DiscoverSectionType,
   type Cookie,
+  type DiscoverSection,
   type Request,
   type TestLogger,
   type WebViewRowProps,
@@ -23,6 +25,7 @@ import {
 import {
   parseChapterPages,
   parseChapters,
+  parseFeaturedTitles,
   parseGenres,
   parseMangaDetails,
   parseTitleList,
@@ -52,12 +55,45 @@ export async function runTests(logger: TestLogger) {
   const suite = new TestSuite("MiMi tests", logger);
   const manga = { id: 42, title: " Truyện ", cover_url: "//cdn.example/a b%20c.jpg" };
   const list = { items: [manga], has_next: true };
+  const top = {
+    items: [
+      { ...manga, chapter_count: 12, description: " Giới thiệu " },
+      { id: 7, title: "Truyện khác", cover_url: "/covers/7.webp", description: null },
+    ],
+  };
+
+  suite.test("Show the top list first as a single featured carousel in API order", async () => {
+    const sections = await MiMi.getDiscoverSections();
+    expect(sections.map((section) => section.id)).to.deep.equal(["featured", "popular", "latest"]);
+    expect(sections[0]?.type).to.equal(DiscoverSectionType.featured);
+    await withResponses([top], async (urls) => {
+      const { items, metadata } = await MiMi.getDiscoverSectionItems(sections[0]!);
+      expect(urls).to.deep.equal([`${API}/manga/top`]);
+      expect(metadata).to.equal(undefined);
+      expect(items).to.have.length(2);
+      expect(items[0]).to.include({
+        type: "featuredCarouselItem",
+        mangaId: "42",
+        title: "Truyện",
+        imageUrl: "https://cdn.example/a%20b%20c.jpg",
+        supertitle: "12 chương",
+        summary: "Giới thiệu",
+        contentRating: ContentRating.ADULT,
+      });
+      expect(items[1]).to.include({
+        type: "featuredCarouselItem",
+        mangaId: "7",
+        imageUrl: `${DOMAIN}/covers/7.webp`,
+        supertitle: undefined,
+        summary: undefined,
+      });
+    });
+  });
 
   suite.test("Keep the two Discover sorts, exclusions and last-page behavior", async () => {
-    const sections = await MiMi.getDiscoverSections();
-    expect(sections.map((section) => section.id)).to.deep.equal(["popular", "latest"]);
+    const [, popular, latest] = await MiMi.getDiscoverSections();
     await withResponses([list, { ...list, has_next: false }], async (urls) => {
-      const first = await MiMi.getDiscoverSectionItems(sections[0]!);
+      const first = await MiMi.getDiscoverSectionItems(popular!);
       expect(first.items[0]).to.include({
         mangaId: "42",
         title: "Truyện",
@@ -66,7 +102,7 @@ export async function runTests(logger: TestLogger) {
         contentRating: ContentRating.ADULT,
       });
       expect(first.metadata).to.deep.equal({ page: 2 });
-      const last = await MiMi.getDiscoverSectionItems(sections[1]!, { page: 2 });
+      const last = await MiMi.getDiscoverSectionItems(latest!, { page: 2 });
       expect(last.items[0]?.type).to.equal("simpleCarouselItem");
       expect(last.metadata).to.equal(undefined);
       expect(urls).to.deep.equal([
@@ -148,6 +184,10 @@ export async function runTests(logger: TestLogger) {
   });
 
   suite.test("Distinguish empty lists from incomplete API responses", async () => {
+    expect(parseFeaturedTitles('{"items":[]}')).to.deep.equal([]);
+    expect(() => parseFeaturedTitles("{}")).to.throw("featured title list");
+    expect(() => parseFeaturedTitles('{"items":[{"id":42,"title":" "}]}')).to.throw("title");
+    expect(() => parseTitleList(JSON.stringify(top))).to.throw("pagination");
     expect(parseTitleList('{"items":[],"has_next":false}')).to.deep.equal({
       items: [],
       hasNextPage: false,
@@ -169,8 +209,10 @@ export async function runTests(logger: TestLogger) {
   };
   const request = { url: `${API}/manga`, method: "GET" };
 
-  suite.test("Share one prompt across Discover and reuse each verified retry once", async () => {
+  async function checkDiscoverVerification(sections: DiscoverSection[]) {
     const original = Application.scheduleRequest;
+    const invalidateDiscoverSections = Application.invalidateDiscoverSections;
+    let refreshes = 0;
     const cookies = interceptor.cookies;
     const requests: Request[] = [];
     const scheduleRequest: typeof original = async (input) => {
@@ -183,14 +225,14 @@ export async function runTests(logger: TestLogger) {
           new ArrayBuffer(0),
         ];
       }
+      const result = input.url === `${API}/manga/top` ? top : list;
       return [
         { ...response, status: 200, headers: {} },
-        new TextEncoder().encode(JSON.stringify(list)).buffer,
+        new TextEncoder().encode(JSON.stringify(result)).buffer,
       ];
     };
-    Object.assign(Application, { scheduleRequest });
+    Object.assign(Application, { scheduleRequest, invalidateDiscoverSections: () => refreshes++ });
     try {
-      const sections = await MiMi.getDiscoverSections();
       const errors = await Promise.all(
         sections.map((section) =>
           MiMi.getDiscoverSectionItems(section).catch((error: unknown) => error),
@@ -206,10 +248,11 @@ export async function runTests(logger: TestLogger) {
       );
       expect(duplicate).to.be.instanceOf(Error);
       expect(duplicate).not.to.be.instanceOf(CloudflareError);
-      expect(requests).to.have.length(2);
+      expect(requests).to.have.length(sections.length);
       await MiMi.cloudflareBypassCompleted(error.resolutionRequest, [clearance]);
-      expect(requests).to.have.length(4);
-      for (const retry of requests.slice(2)) {
+      expect(refreshes).to.equal(1);
+      expect(requests).to.have.length(sections.length * 2);
+      for (const retry of requests.slice(sections.length)) {
         expect(retry.headers?.["user-agent"]).to.equal(
           error.resolutionRequest.headers?.["user-agent"],
         );
@@ -220,14 +263,23 @@ export async function runTests(logger: TestLogger) {
         const result = await MiMi.getDiscoverSectionItems(section);
         expect(result.items[0]).to.include({ mangaId: "42" });
       }
-      expect(requests).to.have.length(4);
+      expect(requests).to.have.length(sections.length * 2);
       await MiMi.getDiscoverSectionItems(sections[0]!);
-      expect(requests).to.have.length(5);
+      expect(requests).to.have.length(sections.length * 2 + 1);
     } finally {
-      Object.assign(Application, { scheduleRequest: original });
+      Object.assign(Application, { scheduleRequest: original, invalidateDiscoverSections });
       cancelVerification();
       interceptor.cookies = [...cookies];
     }
+  }
+
+  suite.test("Share one prompt across Discover and reuse each verified retry once", async () => {
+    await checkDiscoverVerification(await MiMi.getDiscoverSections());
+  });
+
+  suite.test("Refresh Discover when only the featured request needs verification", async () => {
+    const [featured] = await MiMi.getDiscoverSections();
+    await checkDiscoverVerification([featured!]);
   });
 
   suite.test(

@@ -13,6 +13,7 @@ import {
 import {
   API,
   DOMAIN,
+  FEATURED_URL,
   RETRY_RESULT_TTL_MS,
   VERIFICATION_WINDOW_MS,
   type VerificationBatch,
@@ -117,7 +118,10 @@ export async function completeVerification(cookies: Cookie[]): Promise<void> {
   }
   try {
     await Promise.all(retries.values());
-    if (Array.from(batch.urls).some((url) => url.startsWith(`${API}/manga?sort=`))) {
+    if (
+      batch.urls.has(FEATURED_URL) ||
+      Array.from(batch.urls).some((url) => url.startsWith(`${API}/manga?sort=`))
+    ) {
       Application.invalidateDiscoverSections();
     }
   } catch (error) {

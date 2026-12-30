@@ -10,6 +10,7 @@ import {
   type ApiChapterDetails,
   type ApiGenre,
   type ApiManga,
+  type ApiPagedTitleList,
   type ApiTitleList,
   type ParsedChapter,
   type ParsedTitleList,
@@ -51,23 +52,34 @@ export function parseGenres(body: string): Tag[] {
   return genres.map(parseGenre);
 }
 
-export function parseTitleList(body: string): ParsedTitleList {
+function parseTitle(manga: ApiManga) {
+  const mangaId = parseId(manga.id);
+  const title = manga.title?.trim();
+  if (!title) throw new Error(`Missing title for MiMi manga ${mangaId}`);
+  return {
+    mangaId,
+    title,
+    imageUrl: parseImageUrl(manga.cover_url),
+    contentRating: ContentRating.ADULT,
+  };
+}
+
+export function parseFeaturedTitles(body: string) {
   const data = parseResponse<ApiTitleList>(body);
+  if (!Array.isArray(data?.items)) throw new Error("Invalid MiMi featured title list");
+  return data.items.map((manga) => ({
+    ...parseTitle(manga),
+    supertitle: manga.chapter_count != null ? `${manga.chapter_count} chương` : undefined,
+    summary: manga.description?.trim() || undefined,
+  }));
+}
+
+export function parseTitleList(body: string): ParsedTitleList {
+  const data = parseResponse<ApiPagedTitleList>(body);
   if (!Array.isArray(data?.items) || typeof data.has_next !== "boolean") {
     throw new Error("Invalid MiMi title list or pagination");
   }
-  const items = data.items.map((manga) => {
-    const mangaId = parseId(manga.id);
-    const title = manga.title?.trim();
-    if (!title) throw new Error(`Missing title for MiMi manga ${mangaId}`);
-    return {
-      mangaId,
-      title,
-      imageUrl: parseImageUrl(manga.cover_url),
-      contentRating: ContentRating.ADULT,
-    };
-  });
-  return { items, hasNextPage: data.has_next };
+  return { items: data.items.map(parseTitle), hasNextPage: data.has_next };
 }
 
 export function parseMangaDetails(body: string): MangaInfo {

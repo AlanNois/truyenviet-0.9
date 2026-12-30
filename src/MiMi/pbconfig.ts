@@ -8,7 +8,7 @@ import { ContentRating, SourceIntents, type ExtensionInfo } from "@paperback/typ
 export default {
   name: "MiMi",
   description: "Extension that pulls content from mimihentai.moe.",
-  version: "2.0.0-alpha.3",
+  version: "2.0.0-alpha.4",
   icon: "icon.png",
   language: "vi",
   contentRating: ContentRating.ADULT,

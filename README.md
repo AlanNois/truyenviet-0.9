@@ -18,7 +18,7 @@ All five extensions support Discover, title search and chapter reading.
 - [GocTruyenTranh](src/GocTruyenTranh) lists popular, new and recently updated
   titles. Search with or without a title and combine multiple statuses, genres
   and sort options. Reading chapters requires a GocTruyenTranh account token.
-- [MiMi](src/MiMi) is an adult source with sections for popular and recently
+- [MiMi](src/MiMi) is an adult source with sections for featured, popular and recently
   updated titles. You can include or exclude genres when searching.
 - [TopTruyen](src/TopTruyen) has six Discover sections, including most viewed
   and most followed. Search by title, genre and publication status, then

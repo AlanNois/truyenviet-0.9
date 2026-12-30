@@ -6,6 +6,7 @@ import type { Chapter, SearchResultItem } from "@paperback/types";
 
 export const DOMAIN = "https://mimihentai.moe";
 export const API = `${DOMAIN}/api`;
+export const FEATURED_URL = `${API}/manga/top`;
 
 // Paperback has no cancellation callback for the native challenge banner.
 export const VERIFICATION_WINDOW_MS = 60_000;
@@ -32,6 +33,7 @@ export type ApiManga = {
   title: string;
   cover_url?: string | null;
   description?: string | null;
+  chapter_count?: number | null;
   alt_names?: string[];
   authors?: ApiPerson[];
   genres?: ApiGenre[];
@@ -39,7 +41,8 @@ export type ApiManga = {
   characters?: ApiPerson[];
 };
 
-export type ApiTitleList = { items: ApiManga[]; has_next: boolean };
+export type ApiTitleList = { items: ApiManga[] };
+export type ApiPagedTitleList = ApiTitleList & { has_next: boolean };
 
 export type ApiChapter = {
   id: number;

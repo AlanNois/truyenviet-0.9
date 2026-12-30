@@ -21,7 +21,14 @@ import {
 } from "@paperback/types";
 
 import { SearchForm, SettingsForm } from "./forms";
-import { API, DISCOVER_SORT, DOMAIN, type PageMetadata, type SearchMetadata } from "./models";
+import {
+  API,
+  DISCOVER_SORT,
+  DOMAIN,
+  FEATURED_URL,
+  type PageMetadata,
+  type SearchMetadata,
+} from "./models";
 import {
   completeVerification,
   interceptor,
@@ -32,6 +39,7 @@ import {
 import {
   parseChapterPages,
   parseChapters,
+  parseFeaturedTitles,
   parseGenres,
   parseMangaDetails,
   parseTitleList,
@@ -54,6 +62,7 @@ export class MiMiExtension implements ExtensionImpl<typeof pbconfig> {
 
   async getDiscoverSections(): Promise<DiscoverSection[]> {
     return [
+      { id: "featured", title: "Truyện đề cử", type: DiscoverSectionType.featured },
       { id: "popular", title: "Phổ biến nhất", type: DiscoverSectionType.prominentCarousel },
       { id: "latest", title: "Mới cập nhật", type: DiscoverSectionType.simpleCarousel },
     ];
@@ -63,6 +72,13 @@ export class MiMiExtension implements ExtensionImpl<typeof pbconfig> {
     section: DiscoverSection,
     metadata?: PageMetadata,
   ): Promise<PagedResults<DiscoverSectionItem>> {
+    if (section.id === "featured") {
+      const body = await makeRequest({ url: FEATURED_URL, method: "GET" });
+      return {
+        items: parseFeaturedTitles(body).map((item) => ({ ...item, type: "featuredCarouselItem" })),
+      };
+    }
+
     const sort = DISCOVER_SORT[section.id];
     if (typeof sort !== "string") throw new Error(`Unknown MiMi section: ${section.id}`);
     const page = metadata?.page ?? 1;

@@ -8,7 +8,7 @@ import { ContentRating, SourceIntents, type ExtensionInfo } from "@paperback/typ
 export default {
   name: "MiMi",
   description: "Extension that pulls content from mimihentai.moe.",
-  version: "2.0.0-alpha.2",
+  version: "2.0.0-alpha.3",
   icon: "icon.png",
   language: "vi",
   contentRating: ContentRating.ADULT,
@@ -19,6 +19,6 @@ export default {
     SourceIntents.SETTINGS_FORM_PROVIDING,
     SourceIntents.CLOUDFLARE_BYPASS_PROVIDING,
   ],
-  badges: [ContentFormatBadge.Manga, ContentSourceBadge.Aggregator],
+  badges: [ContentFormatBadge.Manga, ContentSourceBadge.Aggregator, ContentSourceBadge.Scanlator],
   developers: [{ name: "AlanNois", github: "https://github.com/AlanNois" }],
 } satisfies ExtensionInfo;

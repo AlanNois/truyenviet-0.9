@@ -11,10 +11,13 @@ extensions from Paperback 0.8 to 0.9.
 
 ## Available extensions
 
-All four extensions support Discover, title search and chapter reading.
+All five extensions support Discover, title search and chapter reading.
 
 - [DocTruyen3Q](src/DocTruyen3Q) has five Discover sections and lets you
   combine a title with a genre, publication status and sort order.
+- [GocTruyenTranh](src/GocTruyenTranh) lists popular, new and recently updated
+  titles. Search with or without a title and combine multiple statuses, genres
+  and sort options. Reading chapters requires a GocTruyenTranh account token.
 - [MiMi](src/MiMi) is an adult source with sections for popular and recently
   updated titles. You can include or exclude genres when searching.
 - [TopTruyen](src/TopTruyen) has six Discover sections, including most viewed
@@ -30,7 +33,7 @@ DocTruyen3Q, GocTruyenTranh, MiMi, TopTruyen and TruyenQQ.
 
 To test on **Paperback 0.9**, run `npm install` with Node.js 24 or later,
 then `npm run serve`. Add the local repository in Paperback and select
-**DocTruyen3Q**, **MiMi**, **TopTruyen** or **TruyenQQ**.
+**DocTruyen3Q**, **GocTruyenTranh**, **MiMi**, **TopTruyen** or **TruyenQQ**.
 [ContentTemplate](src/ContentTemplate) is the Inkdex example.
 
 For **Paperback 0.8**, open the [TruyenViet 0.8 installation page](https://alannois.github.io/TruyenViet-0.8/0.8/)
@@ -61,7 +64,9 @@ If covers look blurred or show **Unknown**, **Mature** or **Adult**, check
 
 Read the [contributing guidelines](.github/CONTRIBUTING.md) and
 [AI tool use policy](.github/AI_TOOL_POLICY.md). Run `npm run conformance` and
-test the extension you changed with `npm test -- DocTruyen3Q`, `npm test -- MiMi`,
-`npm test -- TopTruyen` or `npm test -- TruyenQQ`. DocTruyen3Q and TopTruyen
+test the extension you changed with `npm test -- DocTruyen3Q`,
+`npm test -- GocTruyenTranh`, `npm test -- MiMi`, `npm test -- TopTruyen`
+or `npm test -- TruyenQQ`. DocTruyen3Q and TopTruyen
 share code in [src/generic](src/generic). Run `npm test` after changing shared
-code. The extension tests use the live sites.
+code. GocTruyenTranh tests use simulated responses to avoid account activity.
+The other extensions use live sites.

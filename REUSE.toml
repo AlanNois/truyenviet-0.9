@@ -73,6 +73,11 @@ SPDX-FileCopyrightText = "TopTruyen"
 SPDX-License-Identifier = "LicenseRef-Website-Icons"
 
 [[annotations]]
+path = "src/GocTruyenTranh/static/icon.png"
+SPDX-FileCopyrightText = "GocTruyenTranh"
+SPDX-License-Identifier = "LicenseRef-Website-Icons"
+
+[[annotations]]
 path = "src/tests/suite.ts"
 SPDX-FileCopyrightText = "Faizan Durrani"
 SPDX-License-Identifier = "MIT"

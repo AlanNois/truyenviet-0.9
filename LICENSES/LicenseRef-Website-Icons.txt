@@ -21,3 +21,9 @@ TopTruyen owns its site icon. TruyenViet uses the icon from the TruyenViet
 grants no additional rights to the icon.
 
 https://github.com/AlanNois/TruyenViet-0.8/blob/c15a88baca5518d5c679701c95cb5e669b3e45ee/src/TopTruyen/includes/icon.png
+
+GocTruyenTranh owns its site icon. TruyenViet uses the 48 × 48 image from
+the website's favicon, converted to PNG, to identify the website in
+Paperback. TruyenViet grants no additional rights to the icon.
+
+https://goctruyentranhvui41.com/contents/images/favicon.ico
